@@ -21,6 +21,8 @@ blockquote[mdtype="blockquote"]:not(.md-alert) {
   box-shadow: none !important;
 }
 
+/* 引用块不使用图标：文字与左边缘保持 18px 均匀内边距，无伪元素装饰。 */
+
 #write blockquote:not(.md-alert)>p,
 #write blockquote:not(.md-alert) .md-p,
 #write blockquote:not(.md-alert) p.md-end-block,
@@ -87,7 +89,7 @@ blockquote[mdtype="blockquote"]:not(.md-alert) {
   color: #8250df !important;
 }
 
-/* NOTE（中性蓝灰，与主配色红区分；红仅保留给 h2/h3） */
+/* NOTE（中性蓝灰，与标题的墨色竖条区分） */
 #write .md-alert.md-alert-note {
   background: #ddf4ff !important;
   border-left-color: #0969da !important;
@@ -120,7 +122,7 @@ blockquote[mdtype="blockquote"]:not(.md-alert) {
   color: #9a6700 !important;
 }
 
-/* CAUTION（主配色红已收回；此处用墨色语义告警，避免与 h2/h3 抢红） */
+/* CAUTION（主配色已收回；此处用墨色语义告警，不与标题竖条抢色） */
 #write .md-alert.md-alert-caution {
   background: #eaeef2 !important;
   border-left-color: #29323c !important;

@@ -93,7 +93,7 @@ blockquote[mdtype="blockquote"]:not(.md-alert) {
 
 #write .md-alert.md-alert-caution {
   background: #2a1515 !important;
-  border-left-color: var(--np-heading-accent) !important;
+  border-left-color: var(--np-heading-rule) !important;
 }
 
 #write .md-alert-caution .md-alert-text,
