@@ -7,9 +7,24 @@
 :root {
   --np-bg: #0f1216;
   --np-paper: #161b22;
-  --np-sidebar: #0d1117;
+
+  /* 侧栏 · 与亮色同一套派生关系，仅 4 个层级值不同；
+   * 其余引用本文件里的 --np-* 基础变量，自动解析为暗色，无需重复定义。 */
+  --np-sb-bg: #0d1117;                       /* 主题原侧栏底色，比正文纸更深 */
+  --np-sb-surface: var(--np-paper);
+  --np-sb-hover: var(--np-accent-soft);
+  --np-sb-selected: #2d333b;
+  --np-sb-line: var(--np-border);
+  --np-sb-line-soft: var(--np-th-bg);
+  --np-sb-ink: var(--np-ink);
+  --np-sb-ink-soft: var(--np-ink-soft);
+  --np-sb-ink-muted: var(--np-ink-muted);
+  --np-sb-rule: var(--np-ink);
+  --np-sb-focus: rgba(230, 237, 243, 0.16);
+  --np-sidebar: var(--np-sb-bg);
   --np-ink: #e6edf3;
   --np-ink-soft: #9aa4b2;
+  --np-ink-muted: #939ca6;
   --np-heading-accent: #1e80ff;
   --np-code-fg: #ff7b72;
   --np-accent: var(--np-ink);

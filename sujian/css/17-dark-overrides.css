@@ -254,7 +254,11 @@ table.md-grid-board td {
   background: var(--np-paper) !important;
 }
 
-/* —— 侧栏 —— */
+/* —— 侧栏 ——
+ * 12-sidebar.css 已全量走 --np-sb-* 语义变量，且多数从主题 --np-* 派生，
+ * 暗色由 01-tokens-dark.css 自动解析，无需在此逐条镜像。
+ * 这里只保留一条兜底（压过 Typora 可能写入的内联底色）：
+ * 旧版的 !important 补丁会把指示条、刻度线、输入框配色盖回硬编码色。 */
 #typora-sidebar,
 #typora-sidebar #sidebar-content,
 #typora-sidebar .sidebar-content,
@@ -262,48 +266,8 @@ table.md-grid-board td {
 #file-library,
 #file-library-tree,
 .use-file-tree-style #file-library-tree {
-  background: var(--np-sidebar) !important;
-  color: var(--np-ink) !important;
-}
-
-.file-node-children {
-  border-left-color: var(--np-border) !important;
-}
-
-.file-node-root>.file-node-children {
-  border-left-color: var(--np-border) !important;
-}
-
-.file-node-children>.file-tree-node::before,
-.file-node-children>.file-library-node::before {
-  border-top-color: var(--np-border) !important;
-}
-
-.file-node-children>.file-tree-node:last-child::after,
-.file-node-children>.file-library-node:last-child::after {
-  background: var(--np-sidebar) !important;
-}
-
-.fa-folder:before,
-.fa-folder:after,
-.fa-caret-right,
-.fa-caret-down,
-.file-node-content .file-node-open-state,
-.file-node-icon,
-.file-node-content .file-node-icon {
-  color: #8b949e !important;
-}
-
-.sidebar-tabs {
-  border-bottom-color: var(--np-border) !important;
-  background: var(--np-sidebar) !important;
-}
-
-#file-library-search-input,
-.ty-sidebar-search-panel input {
-  background: var(--np-accent-soft) !important;
-  border-color: var(--np-border) !important;
-  color: var(--np-ink) !important;
+  background: var(--np-sb-bg) !important;
+  color: var(--np-sb-ink) !important;
 }
 
 /* —— UI / 弹窗 / 偏好 —— */

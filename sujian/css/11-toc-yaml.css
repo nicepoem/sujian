@@ -39,8 +39,43 @@
   display: none;
 }
 
-.md-toc-h1 {
-  font-weight: 700;
+/* 正文 [TOC]：与侧栏大纲共用「书卷目录」层级语言
+ * 保留：Typora 生成的 .md-toc-item 是平铺 span，层级靠内置 base.css 的
+ *       .md-toc-hN .md-toc-inner { margin-left: 2em/4em/… } 建立，
+ *       这里绝不改 margin / padding，只补字号、字重、墨色浓淡与章分隔线。
+ *       旧版只有 h1 加粗，h2–h6 完全同级，缩进之外读不出层级。
+ * 真实 DOM：<span class="md-toc-item md-toc-hN"><a class="md-toc-inner">…</a></span> */
+#write .md-toc-item {
+  line-height: 1.85;
+}
+
+#write .md-toc-item.md-toc-h1 .md-toc-inner {
+  color: var(--np-ink) !important;
+  font-weight: 600 !important;
+  font-size: 1.02em;
+  letter-spacing: 0.02em;
+}
+
+#write .md-toc-item.md-toc-h2 .md-toc-inner {
+  color: var(--np-ink) !important;
+  font-weight: 500 !important;
+  font-size: 0.98em;
+}
+
+#write .md-toc-item.md-toc-h3 .md-toc-inner,
+#write .md-toc-item.md-toc-h4 .md-toc-inner,
+#write .md-toc-item.md-toc-h5 .md-toc-inner,
+#write .md-toc-item.md-toc-h6 .md-toc-inner {
+  color: var(--np-ink-soft) !important;
+  font-weight: 400 !important;
+  font-size: 0.94em;
+}
+
+/* 章与章之间的细线，和侧栏大纲的分组信号一致 */
+#write .md-toc-item.md-toc-h1:not(:first-child) {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--np-border);
 }
 
 #write .md-tag {

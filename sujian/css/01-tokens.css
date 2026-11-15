@@ -10,9 +10,27 @@
   /* guide tokens */
   --np-bg: #ffffff;
   --np-paper: #ffffff;
-  --np-sidebar: #f6f8fa;
+
+  /* 侧栏 · 与主题同源的冷调纸面 / 纯墨无彩
+   * 除 4 个无法派生的层级值外，一律引用主题基础变量
+   * (--np-paper / --np-ink / --np-border / --np-accent-soft / --np-th-bg)，
+   * 主题换色时侧栏自动跟随，不再另起一套色板。
+   * 状态只由墨色浓淡 + 极淡底表达，不给侧栏引入专属色相。 */
+  --np-sb-bg: #f6f8fa;                     /* = --np-th-bg，主题原侧栏底色 */
+  --np-sb-surface: var(--np-paper);        /* 搜索框 / 输入框纸片 */
+  --np-sb-hover: var(--np-accent-soft);
+  --np-sb-selected: #e5ebf1;              /* 比 hover 深一档 */
+  --np-sb-line: var(--np-border);
+  --np-sb-line-soft: var(--np-th-bg);
+  --np-sb-ink: var(--np-ink);
+  --np-sb-ink-soft: var(--np-ink-soft);
+  --np-sb-ink-muted: var(--np-ink-muted);  /* 与全站共用同一档弱墨 */
+  --np-sb-rule: var(--np-ink);            /* 指示条用纯墨，不带蓝 */
+  --np-sb-focus: rgba(41, 50, 60, 0.14);  /* = --select-text-bg-color */
+  --np-sidebar: var(--np-sb-bg);
   --np-ink: #29323c;
   --np-ink-soft: #57606a;
+  --np-ink-muted: #626a73;                /* 冷灰，AA 达标的最浅一档 */
   --np-heading-accent: #1e80ff;
   --np-code-fg: #cf222e;
   --np-accent: var(--np-ink);

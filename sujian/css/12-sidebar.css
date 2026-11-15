@@ -1,106 +1,248 @@
-/* sujian/css/12-sidebar.css — 侧栏 / 文件树 / 大纲 / 查找 */
+/* sujian/css/12-sidebar.css — 侧栏 / 文件树 / 大纲 / 查找
+ * ---------------------------------------------------------------------------
+ * 视觉：纸感书卷 · 纯墨无彩
+ *   · 层级只由「墨色浓淡 + 留白 + 细线」建立，侧栏不出现任何彩色
+ *   · 状态变化 = 一条墨色指示线 + 极淡底，不用色块 / 徽标 / 渐变
+ *   · 颜色统一走 --np-sb-* 语义变量（01-tokens.css / 01-tokens-dark.css）
+ *     因此暗色只换一组值，不再需要补丁层逐条覆盖
+ *   · 节奏：32px 行高、页眉式 tab、书卷目录式大纲（四路层级信号）、克制的 ease-out 微动效
+ *
+ * ⚠ 改动前请读每段的「保留」注释：这些是 Typora 私有 DOM 的兼容 hack，
+ *   去掉会导致树线错位、祖先连带高亮、重命名输入框塌陷等问题。
+ * ---------------------------------------------------------------------------
+ */
 
 /* =============================================================
- * 12. 侧栏 / 文件树 / 大纲 / 搜索
+ * 1. 容器与纸底
  * ============================================================= */
 #typora-sidebar {
-  background: var(--np-sidebar) !important;
+  background: var(--np-sb-bg) !important;
   border: none !important;
-  border-right: 1px solid var(--np-border) !important;
+  border-right: 1px solid var(--np-sb-line) !important;
   box-shadow: none !important;
-  font-family: "MiSans", "Segoe UI", "PingFang SC", sans-serif;
-  font-size: 13.5px;
-  color: var(--np-ink);
+  font-family: var(--np-sans);
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  color: var(--np-sb-ink);
 }
 
 #typora-sidebar #sidebar-content,
 #typora-sidebar .sidebar-content,
 #outline-content {
-  background: var(--np-sidebar) !important;
+  background: var(--np-sb-bg) !important;
 }
 
-/* —— Tab：文件 / 大纲 —— */
+/* =============================================================
+ * 2. 页眉式 Tab
+ *    从「居中胶囊按钮」改为书页页眉：左对齐、下方一条装订线，
+ *    当前项用一条墨色短线指出，不使用背景块。
+ * ============================================================= */
 .sidebar-tabs {
   display: flex;
-  justify-content: center;
-  gap: 4px;
+  justify-content: flex-start;
+  align-items: flex-end;
+  gap: 24px;
   margin: 0;
-  padding: 10px 12px 8px;
+  padding: 16px 20px 0;
   border: none !important;
-  border-bottom: 1px solid var(--np-border) !important;
-  background: var(--np-sidebar) !important;
+  border-bottom: 1px solid var(--np-sb-line) !important;
+  background: var(--np-sb-bg) !important;
   box-shadow: none !important;
 }
 
 .sidebar-tabs>li,
 #typora-sidebar .sidebar-tabs .sidebar-tab {
   position: relative;
-  flex: 1;
-  max-width: 96px;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: none;
   margin: 0 !important;
-  padding: 8px 6px !important;
+  padding: 2px 0 12px !important;
   border: none !important;
-  border-radius: 8px !important;
   border-bottom: none !important;
-  text-align: center;
-  color: var(--np-ink-soft);
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  border-radius: 0 !important;
+  text-align: left;
+  color: var(--np-sb-ink-muted);
+  font-size: 12.5px;
+  font-weight: 450;
+  letter-spacing: 0.09em;
   cursor: pointer;
   background: transparent !important;
   box-shadow: none !important;
   text-decoration: none !important;
-  transition: color 0.15s ease, background 0.12s ease;
+  transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sidebar-tabs>li:hover,
 #typora-sidebar .sidebar-tabs .sidebar-tab:hover {
-  color: var(--np-accent) !important;
-  background: var(--np-accent-soft) !important;
+  color: var(--np-sb-ink) !important;
+  background: transparent !important;
 }
 
 .sidebar-tabs>li.active,
 #typora-sidebar .sidebar-tabs .sidebar-tab.active {
-  color: var(--np-accent) !important;
-  font-weight: 650;
-  background: var(--np-accent-soft) !important;
+  color: var(--np-sb-ink) !important;
+  font-weight: 600;
+  background: transparent !important;
   border: none !important;
-  border-bottom: none !important;
-  text-decoration: none !important;
   box-shadow: none !important;
+  text-decoration: none !important;
 }
 
-.sidebar-tabs>li.active::after,
-.sidebar-tabs>li::after,
-.sidebar-tabs>li.active::before,
+/* 保留：先关掉 Typora 原生 tab 伪元素（小三角 / 背景条），再重画指示线 */
 .sidebar-tabs>li::before,
-#typora-sidebar .sidebar-tabs .sidebar-tab.active::after,
-#typora-sidebar .sidebar-tabs .sidebar-tab::after {
+.sidebar-tabs>li.active::before,
+#typora-sidebar .sidebar-tabs .sidebar-tab::before,
+#typora-sidebar .sidebar-tabs .sidebar-tab.active::before {
   display: none !important;
   content: none !important;
   border: none !important;
-  height: 0 !important;
   background: none !important;
 }
 
-/* —— 文件树层级线：竖线画在 children 上；末项遮罩防止拖进展开子树 —— */
+.sidebar-tabs>li::after,
+.sidebar-tabs>li.active::after,
+#typora-sidebar .sidebar-tabs .sidebar-tab::after,
+#typora-sidebar .sidebar-tabs .sidebar-tab.active::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border: none !important;
+  border-radius: 2px;
+  background: var(--np-sb-rule) !important;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.sidebar-tabs>li.active::after,
+#typora-sidebar .sidebar-tabs .sidebar-tab.active::after {
+  transform: scaleX(1);
+}
+
+/* =============================================================
+ * 3. 查找输入：薄纸片，不用白底大圆角
+ * ============================================================= */
+.ty-sidebar-search-panel,
+#file-library-search-panel {
+  position: relative !important;
+  padding: 14px 16px 12px !important;
+  border-bottom: 1px solid var(--np-sb-line) !important;
+  background: var(--np-sb-bg) !important;
+}
+
+#file-library-search-input,
+.native-window #file-library-search-input,
+#ty-sidebar-search-panel input[type="search"],
+#ty-sidebar-search-panel input[type="text"],
+.ty-sidebar-search-panel input {
+  width: 100% !important;
+  height: 34px !important;
+  margin: 0 !important;
+  /* 右侧 92px 留给 Aa / 整词 / 正则 三个按钮 */
+  padding: 0 92px 0 12px !important;
+  border: 1px solid var(--np-sb-line) !important;
+  border-radius: 6px !important;
+  background: var(--np-sb-surface) !important;
+  color: var(--np-sb-ink) !important;
+  font-family: var(--np-sans) !important;
+  font-size: 12.5px !important;
+  line-height: 34px !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transition:
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#file-library-search-input::placeholder,
+.ty-sidebar-search-panel input::placeholder {
+  color: var(--np-sb-ink-muted) !important;
+  opacity: 1 !important;
+  line-height: 34px !important;
+  vertical-align: middle;
+}
+
+#file-library-search-input:hover,
+.ty-sidebar-search-panel input:hover {
+  border-color: var(--np-sb-ink-muted) !important;
+}
+
+#file-library-search-input:focus,
+.ty-sidebar-search-panel input:focus {
+  border-color: var(--np-sb-ink) !important;
+  background: var(--np-sb-surface) !important;
+  box-shadow: 0 0 0 3px var(--np-sb-focus) !important;
+}
+
+/* 保留：按钮与 input 同顶同高（top = panel padding-top，height = input height） */
+#file-library-search-panel .searchpanel-search-option-btn,
+#ty-sidebar-search-panel .searchpanel-search-option-btn,
+#sidebar-content #file-library-search-panel .searchpanel-search-option-btn,
+#ty-sidebar-search-tabs .searchpanel-search-option-btn {
+  top: 14px !important;
+  bottom: auto !important;
+  width: 26px !important;
+  height: 34px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  color: var(--np-sb-ink-muted) !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  transform: none !important;
+  transition:
+    color 140ms ease,
+    background 140ms ease;
+}
+
+#file-library-search-panel .searchpanel-search-option-btn:hover,
+#ty-sidebar-search-panel .searchpanel-search-option-btn:hover {
+  color: var(--np-sb-ink) !important;
+  background: var(--np-sb-hover) !important;
+}
+
+#file-library-search-panel .searchpanel-search-option-btn.active,
+#ty-sidebar-search-panel .searchpanel-search-option-btn.active,
+#file-library-search-panel .searchpanel-search-option-btn[aria-pressed="true"],
+#ty-sidebar-search-panel .searchpanel-search-option-btn[aria-pressed="true"] {
+  color: var(--np-sb-ink) !important;
+  background: var(--np-sb-selected) !important;
+}
+
+/* =============================================================
+ * 4. 文件树：层级线（装订线）
+ *    保留全部四段 hack —— 竖线画在 children 上、每个子项只画水平短线、
+ *    末项用侧栏底色遮罩截断父竖线形成 └，避免竖横双线重叠。
+ * ============================================================= */
 #file-library {
   padding: 0;
-  background: var(--np-sidebar) !important;
+  background: var(--np-sb-bg) !important;
 }
 
 #file-library-tree,
 .use-file-tree-style #file-library-tree {
-  /* Typora 默认 display:table;min-width:100% —— 窄侧栏 + 长文件名会撑宽整表再被裁切，看起来像左移 */
+  /* 保留：Typora 默认 display:table;min-width:100%，窄侧栏 + 长文件名会撑宽整表 */
   display: block !important;
   box-sizing: border-box;
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
-  padding: 8px 14px 16px;
+  padding: 14px 16px 24px;
   overflow-x: hidden !important;
-  background: var(--np-sidebar) !important;
+  background: var(--np-sb-bg) !important;
 }
 
 .file-node-root {
@@ -113,19 +255,15 @@
 .file-tree-node,
 .file-library-node {
   position: relative;
-  margin-bottom: 1px;
+  margin-bottom: 2px;
   border-left: none !important;
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
 }
 
-/* 去掉 mdmdt 画在 expanded 上的通栏竖线（会拖到兄弟文件） */
-.file-node-expanded {
-  margin-left: 0 !important;
-  border-left: none !important;
-}
-
+/* 保留：去掉 Typora 画在 expanded 上的通栏竖线（会拖到兄弟文件） */
+.file-node-expanded,
 .file-node-root.file-node-expanded {
   margin-left: 0 !important;
   border-left: none !important;
@@ -134,48 +272,47 @@
 /* 竖线只包住子节点区域 */
 .file-node-children {
   position: relative;
-  margin: 0 0 2px 10px !important;
-  padding: 0 0 0 14px !important;
-  border-left: 1px solid #d0d7de !important;
+  margin: 0 0 2px 11px !important;
+  padding: 0 0 0 15px !important;
+  border-left: 1px solid var(--np-sb-line) !important;
 }
 
 .file-node-root>.file-node-children {
-  margin-left: 6px !important;
-  padding-left: 14px !important;
-  border-left: 1px solid #d0d7de !important;
+  margin-left: 7px !important;
+  padding-left: 15px !important;
+  border-left: 1px solid var(--np-sb-line) !important;
 }
 
-/* 每个子项只画水平短线；末项靠遮罩截断父级竖线，形成 └，避免竖横双线重叠 */
 .file-node-children>.file-tree-node::before,
 .file-node-children>.file-library-node::before {
   content: "";
   position: absolute;
-  left: -14px;
-  top: 14px;
-  width: 10px;
+  left: -15px;
+  top: 16px;
+  width: 11px;
   height: 0;
   border: none;
-  border-top: 1px solid #d0d7de;
+  border-top: 1px solid var(--np-sb-line);
   border-radius: 0;
   pointer-events: none;
   z-index: 1;
 }
 
-/* 末项：用侧栏底色盖住父级竖线（含展开子树高度） */
+/* 保留：末项遮罩必须用侧栏底色，且 bottom:0 才能盖住展开子树整段竖线 */
 .file-node-children>.file-tree-node:last-child::after,
 .file-node-children>.file-library-node:last-child::after {
   content: "";
   position: absolute;
-  left: -16px;
-  top: 15px;
+  left: -17px;
+  top: 17px;
   bottom: 0;
   width: 5px;
-  background: var(--np-sidebar);
+  background: var(--np-sb-bg);
   pointer-events: none;
   z-index: 2;
 }
 
-/* 关闭旧的 open-state 拐角伪元素，避免双线/错位 */
+/* 保留：关掉旧 open-state 拐角伪元素，避免双线 / 错位 */
 .file-node-content .file-node-open-state::before,
 .file-node-content .file-node-open-state::after {
   display: none !important;
@@ -186,7 +323,7 @@
 .fa-folder:after,
 .fa-caret-right,
 .fa-caret-down {
-  color: #8c959f !important;
+  color: var(--np-sb-ink-muted) !important;
 }
 
 .file-node-content .file-node-open-state {
@@ -198,11 +335,11 @@
   flex: 0 0 12px;
   width: 12px;
   min-width: 12px;
-  height: 20px;
+  height: 22px;
   padding: 0 !important;
   margin: 0 !important;
-  color: #afb8c1 !important;
-  line-height: 20px !important;
+  color: var(--np-sb-ink-muted) !important;
+  line-height: 22px !important;
 }
 
 .file-node-content .file-node-open-state .fa-caret-right,
@@ -210,12 +347,12 @@
   width: auto;
   height: auto;
   margin: 0 !important;
-  font-size: 11px !important;
-  line-height: 20px !important;
+  font-size: 10px !important;
+  line-height: 22px !important;
   vertical-align: middle !important;
 }
 
-/* 展开/折叠只保留一个三角（放在后面，避免被盖住） */
+/* 保留：展开 / 折叠只显示一个三角 */
 .file-node-expanded>.file-node-content .file-node-open-state .fa-caret-right {
   display: none !important;
 }
@@ -232,7 +369,7 @@
   display: inline-block !important;
 }
 
-/* 文件节点不需要展开箭头 */
+/* 保留：文件节点不需要展开箭头 */
 .file-library-file-node>.file-node-content .file-node-open-state {
   visibility: hidden !important;
   pointer-events: none !important;
@@ -243,56 +380,89 @@
   margin-left: 0 !important;
 }
 
+/* =============================================================
+ * 5. 文件节点：墨色指示条 + 极淡底
+ *    保留：hover / active 必须绑在 .file-node-content 上。
+ *    若写 .file-library-node:hover，鼠标在子文件上时祖先文件夹也会高亮。
+ * ============================================================= */
 .file-node-content {
   position: relative;
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
-  min-height: 28px;
+  min-height: 32px;
   margin: 0 !important;
-  padding: 4px 8px 4px 4px !important;
+  padding: 5px 10px 5px 8px !important;
   border: none !important;
   border-left: none !important;
-  border-radius: 0 !important;
-  color: var(--np-ink) !important;
+  border-radius: 4px !important;
+  color: var(--np-sb-ink) !important;
   background: transparent !important;
   box-shadow: none !important;
   text-decoration: none !important;
   font-size: 13px !important;
-  line-height: 20px !important;
+  line-height: 22px !important;
   z-index: 3;
 }
 
-/* 悬停 / 选中：灰底胶囊
- * 注意：悬停必须绑在 .file-node-content 上。
- * 若写 .file-library-node:hover，鼠标在子文件上时祖先文件夹也会 :hover，造成多行同时高亮。 */
+/* 背景层：z-index:-1，避免盖住文字与图标 */
 .file-node-content::after {
   content: "";
-  display: none;
   position: absolute;
   z-index: -1;
   left: 0;
-  top: 1px;
   right: 0;
-  height: calc(100% - 2px);
-  background: var(--np-accent-soft);
-  border-radius: 6px;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+  background: var(--np-sb-hover);
+  opacity: 0;
+  transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+/* 指示条：只动 transform，不触发布局 */
+.file-node-content::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--np-sb-rule);
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .file-node-content:hover::after,
-.file-tree-node.active > .file-node-content::after,
-.file-library-node.active > .file-node-content::after {
-  display: block;
+.file-tree-node.active>.file-node-content::after,
+.file-library-node.active>.file-node-content::after {
+  opacity: 1;
+}
+
+.file-tree-node.active>.file-node-content::after,
+.file-library-node.active>.file-node-content::after {
+  background: var(--np-sb-selected);
+}
+
+.file-node-content:hover::before,
+.file-tree-node.active>.file-node-content::before,
+.file-library-node.active>.file-node-content::before {
+  transform: scaleY(1);
 }
 
 .file-node-content:hover,
-.file-tree-node.active > .file-node-content,
-.file-library-node.active > .file-node-content {
-  color: var(--np-accent) !important;
+.file-tree-node.active>.file-node-content,
+.file-library-node.active>.file-node-content {
+  color: var(--np-sb-ink) !important;
   font-weight: 600;
   border: none !important;
   border-left: none !important;
@@ -305,33 +475,74 @@
 }
 
 .file-node-title {
-  /* 勿对 display 加 !important：重命名/新建时 Typora 会 display:none 原标题 */
+  /* 保留：勿对 display 加 !important，重命名 / 新建时 Typora 会 display:none 原标题 */
   display: block;
   flex: 1 1 auto;
   min-width: 0;
   margin: 0 !important;
   padding: 0 !important;
   font-size: 13px !important;
-  line-height: 20px !important;
+  line-height: 22px !important;
   text-decoration: none !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* 新建 / 重命名 — 编辑态退回 Typora 原生 float 流
- * 平时用 flex；一进 .file-node-on-edit 就改回 float + BFC，
- * 让 rename-div 自然占满图标右侧剩余宽度，不再和 flex/grid/内联 width 打架。 */
+/* 根节点标题作为「卷名」，稍重一点，与子项拉开层级 */
+.file-node-root>.file-node-content>.file-node-title {
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.file-node-content:hover>.file-node-title,
+.file-tree-node.active>.file-node-content>.file-node-title,
+.file-library-node.active>.file-node-content>.file-node-title {
+  color: var(--np-sb-ink) !important;
+}
+
+.file-node-icon,
+.file-node-content .file-node-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  float: none !important;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 22px;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 13px !important;
+  line-height: 22px !important;
+  color: var(--np-sb-ink-muted) !important;
+  /* 保留：FA 字形偏下，微上移与中文基线对齐 */
+  transform: translateY(-1px);
+}
+
+.file-node-content:hover>.file-node-icon,
+.file-tree-node.active>.file-node-content>.file-node-icon,
+.file-library-node.active>.file-node-content>.file-node-icon {
+  color: var(--np-sb-ink) !important;
+}
+
+/* =============================================================
+ * 6. 重命名 / 新建编辑态
+ *    保留：平时 flex，一进 .file-node-on-edit 退回 Typora 原生 float 流，
+ *    overflow:hidden 生成 BFC 吃掉剩余宽度，否则输入框会塌陷或撑破侧栏。
+ * ============================================================= */
 .file-tree-rename-div {
   display: none;
 }
 
-.file-node-on-edit > .file-node-content {
+.file-node-on-edit>.file-node-content {
   display: block !important;
   overflow: hidden !important;
   max-width: 100% !important;
   white-space: nowrap !important;
 }
 
-.file-node-on-edit > .file-node-content > .file-node-open-state,
-.file-node-on-edit > .file-node-content > .file-node-icon {
+.file-node-on-edit>.file-node-content>.file-node-open-state,
+.file-node-on-edit>.file-node-content>.file-node-icon {
   float: left !important;
   display: block !important;
   flex: none !important;
@@ -339,23 +550,22 @@
   transform: none !important;
 }
 
-.file-node-on-edit > .file-node-content > .file-node-open-state {
+.file-node-on-edit>.file-node-content>.file-node-open-state {
   width: 12px !important;
   min-width: 12px !important;
-  margin: 0 6px 0 0 !important;
+  margin: 0 8px 0 0 !important;
 }
 
-.file-node-on-edit > .file-node-content > .file-node-icon {
+.file-node-on-edit>.file-node-content>.file-node-icon {
   width: 16px !important;
-  margin: 0 6px 0 0 !important;
+  margin: 0 8px 0 0 !important;
 }
 
-.file-node-on-edit > .file-node-content > .file-node-title {
+.file-node-on-edit>.file-node-content>.file-node-title {
   display: none !important;
 }
 
-/* overflow:hidden 生成 BFC，贴着左侧 float，自动吃掉剩余宽度 */
-.file-node-on-edit > .file-node-content > .file-tree-rename-div {
+.file-node-on-edit>.file-node-content>.file-tree-rename-div {
   display: block !important;
   overflow: hidden !important;
   position: static !important;
@@ -373,11 +583,11 @@
   height: 22px !important;
   margin: 0 !important;
   padding: 0 4px !important;
-  border: 1px solid var(--np-border) !important;
+  border: 1px solid var(--np-sb-line) !important;
   border-radius: 4px !important;
-  background: var(--np-paper) !important;
-  color: var(--np-ink) !important;
-  font-family: "MiSans", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif !important;
+  background: var(--np-sb-surface) !important;
+  color: var(--np-sb-ink) !important;
+  font-family: var(--np-sans) !important;
   font-size: 13px !important;
   font-weight: 500 !important;
   line-height: 20px !important;
@@ -387,116 +597,200 @@
 }
 
 .file-tree-rename-input:focus {
-  border-color: var(--np-ink) !important;
-  box-shadow: 0 0 0 2px rgba(41, 50, 60, 0.12) !important;
+  border-color: var(--np-sb-ink) !important;
+  box-shadow: 0 0 0 2px var(--np-sb-focus) !important;
 }
 
-/* 仅当前节点的 title/icon，勿用后代选择器以免子树全变蓝 */
-.file-node-content:hover > .file-node-title,
-.file-tree-node.active > .file-node-content > .file-node-title,
-.file-library-node.active > .file-node-content > .file-node-title {
-  color: var(--np-accent) !important;
-}
-
-.file-node-icon,
-.file-node-content .file-node-icon {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  float: none !important;
-  flex: 0 0 16px;
-  width: 16px;
-  height: 20px;
-  margin: 0 !important;
-  padding: 0 !important;
-  font-size: 14px !important;
-  line-height: 20px !important;
-  color: #8c959f !important;
-  /* FA 字形偏下，微上移与中文基线对齐 */
-  transform: translateY(-1px);
-}
-
-.file-node-content:hover > .file-node-icon,
-.file-tree-node.active > .file-node-content > .file-node-icon,
-.file-library-node.active > .file-node-content > .file-node-icon {
-  color: var(--np-accent) !important;
-}
-
-/* 文件列表模式 */
+/* =============================================================
+ * 7. 文件列表模式（非树形）
+ *    统一 padding，避免 active 时尺寸跳动
+ * ============================================================= */
 #file-library-list,
 #file-library-search-result {
-  padding: 14px;
+  padding: 16px 14px;
 }
 
 #file-library-list .file-list-item,
 #file-library-search-result .ty-search-item {
-  margin-bottom: 8px;
-  border: 1px solid transparent;
-  border-bottom-color: var(--np-border);
-  border-radius: 6px;
-  padding-left: 14px !important;
-  padding-right: 14px !important;
+  position: relative;
+  margin-bottom: 4px;
+  border: none !important;
+  border-radius: 4px;
+  padding: 8px 12px 8px 16px !important;
   background: transparent;
   box-shadow: none !important;
-  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  transition:
+    background 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#file-library-list .file-list-item::before,
+#file-library-search-result .ty-search-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--np-sb-rule);
+  transform: scaleY(0);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
 }
 
 #file-library-list .file-list-item:hover,
 #file-library-search-result .ty-search-item:hover {
-  background: var(--np-accent-soft) !important;
-  border-color: var(--np-border);
-  color: var(--np-accent);
-}
-
-#file-library-list .file-list-item:hover .file-list-item-file-name {
-  color: var(--np-accent);
+  background: var(--np-sb-hover) !important;
+  color: var(--np-sb-ink);
 }
 
 #file-library-list .file-list-item.active,
 #file-library-search-result .ty-search-item.active {
-  background: var(--np-accent-soft) !important;
-  border: 1px solid color-mix(in srgb, var(--np-accent) 40%, var(--np-border));
-  border-left: 1px solid color-mix(in srgb, var(--np-accent) 40%, var(--np-border)) !important;
+  background: var(--np-sb-selected) !important;
+  border: none !important;
   box-shadow: none !important;
-  border-radius: 6px;
-  padding: 6px 12px !important;
+}
+
+#file-library-list .file-list-item:hover::before,
+#file-library-list .file-list-item.active::before,
+#file-library-search-result .ty-search-item:hover::before,
+#file-library-search-result .ty-search-item.active::before {
+  transform: scaleY(1);
+}
+
+#file-library-list .file-list-item:hover .file-list-item-file-name {
+  color: var(--np-sb-ink);
 }
 
 .file-list-item-file-name {
-  color: var(--np-ink);
-  font-weight: 600;
+  color: var(--np-sb-ink);
+  font-weight: 500;
   font-size: 13px;
   text-decoration: none !important;
 }
 
 .file-list-item.active .file-list-item-file-name {
-  color: var(--np-accent) !important;
+  color: var(--np-sb-ink) !important;
+  font-weight: 600;
   text-decoration: none !important;
 }
 
 .file-list-item-parent-loc,
 .file-list-item-time {
-  color: #8c959f;
+  color: var(--np-sb-ink-muted);
   font-size: 11.5px;
 }
 
-/* —— 大纲：时间轴圆点 + 层级缩进（竖线仅存在于子树内） —— */
+/* =============================================================
+ * 8. 大纲：书卷目录的阶梯层级
+ *
+ *    ⚠ 真实 DOM（已对照本机 Typora resources/appsrc/window/frame.js 核实）：
+ *      #outline-content
+ *        └ li.outline-item-wrapper.outline-hN[.outline-item-open|.outline-item-single]
+ *            ├ div.outline-item
+ *            │   ├ span.outline-expander      ← 折叠热区，可能被 Typora 隐藏
+ *            │   └ span.outline-label[.outline-active]
+ *            └ ul.outline-children            ← 子级容器，display 由 Typora 控制
+ *      子容器是 .outline-children（不是 outline-children-container）；
+ *      选中类是 .outline-item-active / .outline-active（不是 .active）。
+ *      旧版这两处选择器都写错，且 padding-left:28px !important 把 Typora 原生的
+ *      h1 0 / h2 1em / h3 2em… 阶梯缩进全部抹平 —— 这才是层级不明显的根因。
+ *
+ *    层级由四路信号同时建立，任一路失效都还读得出层级：
+ *      ① 阶梯缩进 --np-ol-x        h1 0 / h2 18 / h3 34 / h4 48 / h5 60 / h6 70
+ *      ② 刻度形态 --np-ol-mark-*   长墨横 → 短次墨横 → 弱墨圆点
+ *      ③ 文字阶差 --np-ol-*       字号 / 字重 / 墨色浓淡 / 字距
+ *      ④ 章分隔线 + 组间留白      h1 之前一条细线，像目录里的「卷」
+ *
+ *    保留：不写死 .outline-children 的 display（折叠交给 Typora）；
+ *          刻度画在 .outline-item::after 而非 expander 上，因为
+ *          no-collapse-outline / 大纲过滤态下 Typora 会隐藏 expander。
+ * ============================================================= */
 #outline-content {
   position: relative;
   font-size: 13px;
-  padding: 12px 12px 20px 10px;
+  padding: 14px 14px 24px 12px;
   line-height: 1.5;
 }
 
-/* 不要整屏贯穿竖线 */
+/* 保留：不要整屏贯穿竖线 */
 #outline-content::before {
   display: none !important;
   content: none !important;
 }
 
+/* 层级参数写在 wrapper 上：子元素与伪元素都能继承，
+ * 每级 .outline-hN 覆盖自己的一组值，避免逐条重复写选择器。 */
 #outline-content .outline-item-wrapper {
+  --np-ol-x: 0px;
+  --np-ol-mark-w: 14px;
+  --np-ol-mark-h: 2px;
+  --np-ol-mark-r: 1px;
+  --np-ol-mark-c: var(--np-sb-ink);
+  --np-ol-size: 13.5px;
+  --np-ol-weight: 600;
+  --np-ol-ink: var(--np-sb-ink);
+  --np-ol-track: 0.03em;
   position: relative;
   z-index: 1;
+  display: block;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#outline-content .outline-h2 {
+  --np-ol-x: 18px;
+  --np-ol-mark-w: 9px;
+  --np-ol-mark-c: var(--np-sb-ink-soft);
+  --np-ol-size: 13px;
+  --np-ol-weight: 500;
+  --np-ol-ink: var(--np-sb-ink-soft);
+  --np-ol-track: 0.01em;
+}
+
+#outline-content .outline-h3,
+#outline-content .outline-h4,
+#outline-content .outline-h5,
+#outline-content .outline-h6 {
+  --np-ol-mark-w: 6px;
+  --np-ol-mark-h: 6px;
+  --np-ol-mark-r: 50%;
+  --np-ol-mark-c: var(--np-sb-ink-muted);
+  --np-ol-size: 12.5px;
+  --np-ol-weight: 400;
+  --np-ol-ink: var(--np-sb-ink-muted);
+  --np-ol-track: 0;
+}
+
+/* 逐级缩进：绝对像素，不依赖 ul 的嵌套深度（Typora 的 li 可能平铺也可能嵌套） */
+#outline-content .outline-h3 { --np-ol-x: 34px; }
+#outline-content .outline-h4 { --np-ol-x: 48px; }
+#outline-content .outline-h5 { --np-ol-x: 60px; }
+#outline-content .outline-h6 { --np-ol-x: 70px; }
+
+/* 章与章之间：一条细线 + 留白，是目录里最明确的分组信号 */
+#outline-content .outline-h1 {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--np-sb-line);
+}
+
+#outline-content > .outline-h1:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* 关键：ul 自带 40px padding-left，不重置会把深层条目挤爆；
+ * 水平缩进全部交给 --np-ol-x，这里只做归零。
+ * 保留：绝不设置 display，折叠态由 Typora 的
+ *       .outline-item-open > .outline-children { display:block } 控制。 */
+#outline-content .outline-children {
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
 }
 
 #outline-content .outline-item {
@@ -504,33 +798,65 @@
   display: flex;
   align-items: flex-start;
   margin: 0 0 2px;
-  padding: 7px 10px 7px 26px !important;
-  border-radius: 8px;
-  color: var(--np-ink);
+  padding: 7px 10px 7px calc(var(--np-ol-x) + 30px) !important;
   border: none !important;
+  border-radius: 4px;
+  color: var(--np-ol-ink);
   background: transparent;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition:
+    background 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 隐藏默认折叠箭头，改用圆点 */
+/* 整行状态指示：固定在最左，不随层级移动 */
+#outline-content .outline-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--np-sb-rule);
+  transform: scaleY(0);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+/* 层级刻度：画在 item 上，expander 被 Typora 隐藏时依然存在 */
+#outline-content .outline-item::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--np-ol-x) + 10px);
+  top: 50%;
+  width: var(--np-ol-mark-w);
+  height: var(--np-ol-mark-h);
+  border-radius: var(--np-ol-mark-r);
+  background: var(--np-ol-mark-c);
+  transform: translateY(-50%);
+  transition: background 160ms ease;
+  pointer-events: none;
+}
+
+/* 保留：折叠按钮只留透明热区，字体图标全部抹掉（改由 ::after 画刻度） */
 #outline-content .outline-expander {
   position: absolute !important;
-  left: 4px !important;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 12px !important;
-  height: 12px !important;
+  left: calc(var(--np-ol-x) + 4px) !important;
+  top: 0 !important;
+  transform: none !important;
+  width: 22px !important;
+  height: 100% !important;
   margin: 0 !important;
   padding: 0 !important;
-  border: 2px solid #c5ccd4 !important;
-  border-radius: 50% !important;
-  background: var(--np-paper) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
   color: transparent !important;
   font-size: 0 !important;
   line-height: 0 !important;
   box-sizing: border-box;
+  cursor: pointer;
   z-index: 2;
-  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
 #outline-content .outline-expander::before,
@@ -539,96 +865,70 @@
   content: none !important;
 }
 
-/* 各级圆点 */
-#outline-content .outline-h1>.outline-item>.outline-expander {
-  width: 12px !important;
-  height: 12px !important;
-  left: 4px !important;
-  border-width: 2.5px !important;
-  border-color: var(--np-accent) !important;
-}
-
-#outline-content .outline-h2>.outline-item>.outline-expander {
-  width: 10px !important;
-  height: 10px !important;
-  left: 5px !important;
-  border-color: #79b8ff !important;
-}
-
-#outline-content .outline-h3>.outline-item>.outline-expander,
-#outline-content .outline-h4>.outline-item>.outline-expander,
-#outline-content .outline-h5>.outline-item>.outline-expander,
-#outline-content .outline-h6>.outline-item>.outline-expander {
-  width: 8px !important;
-  height: 8px !important;
-  left: 6px !important;
-  border-width: 1.5px !important;
-  border-color: #afb8c1 !important;
-}
-
 #outline-content .outline-item .outline-label {
   display: block;
-  padding-left: 2px;
-  color: inherit;
-  font-weight: 450;
+  /* flex:1 + min-width:0 才能吃掉剩余宽度，让 §11 的省略号触发 */
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-left: 0;
+  color: var(--np-ol-ink) !important;
+  font-weight: var(--np-ol-weight) !important;
+  font-size: var(--np-ol-size) !important;
+  letter-spacing: var(--np-ol-track);
   line-height: 1.45;
   text-decoration: none !important;
   border-bottom: none !important;
   box-shadow: none !important;
+  /* 保留：不要在这里写 white-space / overflow，单行截断统一见 §11 */
 }
 
-#outline-content .outline-h1>.outline-item .outline-label {
-  font-weight: 650;
-  font-size: 13.5px;
-  color: var(--np-ink);
-}
-
-#outline-content .outline-h2>.outline-item .outline-label {
-  font-weight: 600;
-  color: var(--np-ink);
-}
-
-#outline-content .outline-h3>.outline-item .outline-label,
-#outline-content .outline-h4>.outline-item .outline-label,
-#outline-content .outline-h5>.outline-item .outline-label,
-#outline-content .outline-h6>.outline-item .outline-label {
-  font-weight: 450;
-  color: #3d4853;
-  font-size: 12.5px;
-}
-
+/* 保留：导出态下 hover 不能改变 margin，否则 PDF 排版位移 */
 #outline-content .outline-item:hover,
 #outline-drop-panel .outline-item:hover {
   margin-left: 0 !important;
   margin-right: 0 !important;
   border: none !important;
-  background: var(--np-accent-soft) !important;
-  color: var(--np-accent) !important;
-  border-radius: 8px;
+  background: var(--np-sb-hover) !important;
+  border-radius: 4px;
 }
 
 #outline-content .outline-item:hover .outline-label {
-  color: var(--np-accent) !important;
+  color: var(--np-sb-ink) !important;
 }
 
-#outline-content .outline-item:hover .outline-expander {
-  border-color: var(--np-accent) !important;
-  background: var(--np-paper) !important;
-  box-shadow: none;
+#outline-content .outline-item:hover::after {
+  background: var(--np-sb-ink) !important;
 }
 
-#outline-content .outline-item-wrapper.active>.outline-item,
-.outline-item-active,
-#outline-content .outline-item-wrapper.active .outline-label,
-#outline-content .outline-item-wrapper.active>.outline-item .outline-label {
-  color: var(--np-accent) !important;
-  font-weight: 600;
-  background: var(--np-accent-soft) !important;
-  border-radius: 8px;
+#outline-content .outline-item:hover::before,
+#outline-content .outline-item-active::before,
+#outline-content .outline-item-wrapper.active > .outline-item::before {
+  transform: scaleY(1);
+}
+
+/* 选中态用 Typora 的真实类名；不再强制 font-weight:600，
+ * 否则 h2/h3 一被选中就"升格"成章名，层级信号被压平。 */
+#outline-content .outline-item-active,
+#outline-content .outline-item-wrapper.active > .outline-item {
+  background: var(--np-sb-selected) !important;
+  border-radius: 4px;
   text-decoration: none !important;
-  border-bottom: none !important;
+  border: none !important;
   border-left: none !important;
   box-shadow: none !important;
+}
+
+#outline-content .outline-label.outline-active,
+#outline-content .outline-item-active .outline-label,
+#outline-content .outline-item-wrapper.active .outline-label {
+  color: var(--np-sb-ink) !important;
+  text-decoration: none !important;
+  border-bottom: none !important;
+}
+
+#outline-content .outline-item-active::after,
+#outline-content .outline-item-wrapper.active > .outline-item::after {
+  background: var(--np-sb-ink) !important;
 }
 
 #outline-content .outline-item:hover .outline-label,
@@ -640,178 +940,114 @@
   border-bottom: none !important;
 }
 
-#outline-content .outline-item-wrapper.active>.outline-item>.outline-expander {
-  border-color: var(--np-accent) !important;
-  background: var(--np-accent) !important;
-  box-shadow: none;
-}
-
 .typora-export .outline-item:hover {
   margin-left: 0;
   margin-right: 0;
   border: none;
 }
 
-/* 子级缩进：每深入一级缩进一段，竖线只画在该子树范围内 */
-#outline-content .outline-children-container {
-  position: relative;
-  margin: 0 0 4px 10px;
-  padding: 2px 0 2px 14px;
-}
-
-#outline-content .outline-children-container::before {
-  content: "";
-  position: absolute;
-  left: 9px;
-  top: 10px;
-  bottom: 10px;
-  width: 2px;
-  border-radius: 2px;
-  background: #e6ebf0;
-  pointer-events: none;
-}
-
-/* 嵌套更深时再缩进一点 */
-#outline-content .outline-children-container .outline-children-container {
-  margin-left: 8px;
-  padding-left: 12px;
-}
-
-#outline-content .outline-children-container .outline-children-container::before {
-  left: 7px;
-  background: #edf0f3;
-}
-
+/* =============================================================
+ * 9. 底栏 / 操作按钮 / 其它查找面板
+ * ============================================================= */
 #typora-sidebar .footer,
 .sidebar-footer {
-  border-top: 1px solid var(--np-border);
-  background: var(--np-sidebar) !important;
+  border-top: 1px solid var(--np-sb-line);
+  background: var(--np-sb-bg) !important;
+  color: var(--np-sb-ink-muted);
 }
 
 .file-action-button {
-  border-radius: 8px;
-  color: var(--np-ink-soft);
+  border-radius: 4px;
+  color: var(--np-sb-ink-muted);
+  transition:
+    color 140ms ease,
+    background 140ms ease;
 }
 
 .file-action-button:hover {
-  color: var(--np-accent);
-  background: rgba(41, 50, 60, 0.08);
-}
-
-/* —— 侧栏「查找」输入框 —— */
-.ty-sidebar-search-panel,
-#file-library-search-panel {
-  position: relative !important;
-  padding: 12px 14px !important;
-  border-bottom: 1px solid var(--np-border) !important;
-  background: var(--np-sidebar) !important;
-}
-
-#file-library-search-input,
-.native-window #file-library-search-input,
-#ty-sidebar-search-panel input[type="search"],
-#ty-sidebar-search-panel input[type="text"],
-.ty-sidebar-search-panel input {
-  width: 100% !important;
-  height: 36px !important;
-  margin: 0 !important;
-  padding: 0 92px 0 12px !important;
-  border: 1px solid var(--np-border) !important;
-  border-radius: 10px !important;
-  background: var(--np-paper) !important;
-  color: var(--np-ink) !important;
-  font-family: "MiSans", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif !important;
-  font-size: 13px !important;
-  line-height: 36px !important;
-  box-shadow: 0 1px 2px rgba(31, 35, 40, 0.04) !important;
-  outline: none !important;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-}
-
-#file-library-search-input::placeholder,
-.ty-sidebar-search-panel input::placeholder {
-  color: #8c959f !important;
-  opacity: 1 !important;
-  line-height: 36px !important;
-  vertical-align: middle;
-}
-
-#file-library-search-input:hover,
-.ty-sidebar-search-panel input:hover {
-  border-color: #afb8c1 !important;
-}
-
-#file-library-search-input:focus,
-.ty-sidebar-search-panel input:focus {
-  border-color: var(--np-accent) !important;
-  background: var(--np-paper) !important;
-  box-shadow: 0 0 0 3px rgba(41, 50, 60, 0.16) !important;
-}
-
-/* Aa / 整词 / 正则：与输入框同顶同高，图标 flex 居中 → 与「查找」文字同一水平线 */
-#file-library-search-panel .searchpanel-search-option-btn,
-#ty-sidebar-search-panel .searchpanel-search-option-btn,
-#sidebar-content #file-library-search-panel .searchpanel-search-option-btn,
-#ty-sidebar-search-tabs .searchpanel-search-option-btn {
-  top: 12px !important; /* = panel padding-top，与 input 顶边对齐 */
-  bottom: auto !important;
-  width: 26px !important;
-  height: 36px !important; /* = input height */
-  margin: 0 !important;
-  padding: 0 !important;
-  border: none !important;
-  border-radius: 6px !important;
-  background: transparent !important;
-  color: #8c959f !important;
-  opacity: 1 !important;
-  box-shadow: none !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  font-size: 12px !important;
-  line-height: 1 !important;
-  transform: none !important;
-  transition: color 0.12s ease, background 0.12s ease;
-}
-
-#file-library-search-panel .searchpanel-search-option-btn:hover,
-#ty-sidebar-search-panel .searchpanel-search-option-btn:hover {
-  color: var(--np-accent) !important;
-  background: rgba(41, 50, 60, 0.1) !important;
-}
-
-#file-library-search-panel .searchpanel-search-option-btn.active,
-#ty-sidebar-search-panel .searchpanel-search-option-btn.active,
-#file-library-search-panel .searchpanel-search-option-btn[aria-pressed="true"],
-#ty-sidebar-search-panel .searchpanel-search-option-btn[aria-pressed="true"] {
-  color: var(--np-accent) !important;
-  background: var(--np-accent-soft) !important;
+  color: var(--np-sb-ink);
+  background: var(--np-sb-hover);
 }
 
 #md-searchpanel {
-  background: var(--np-paper);
-  border-bottom: 1px solid var(--np-border);
+  background: var(--np-sb-bg);
+  border-bottom: 1px solid var(--np-sb-line);
 }
 
 #md-searchpanel input {
-  background: var(--np-paper);
-  border: 1px solid var(--np-border);
-  border-radius: var(--np-radius-item);
-  padding-left: 14px;
+  background: var(--np-sb-surface);
+  border: 1px solid var(--np-sb-line);
+  border-radius: 4px;
+  padding-left: 12px;
+  color: var(--np-sb-ink);
 }
 
 #md-searchpanel input:focus {
-  border-color: var(--np-accent);
-  box-shadow: 0 0 0 3px rgba(41, 50, 60, 0.15);
+  border-color: var(--np-sb-ink);
+  box-shadow: 0 0 0 3px var(--np-sb-focus);
   outline: none;
 }
 
 #md-searchpanel .btn {
-  border-radius: var(--np-radius-item);
+  border-radius: 4px;
 }
 
 .md-search-hit {
-  background: var(--search-select-bg-color);
-  border-radius: var(--np-radius-item);
+  background: var(--np-sb-selected);
+  color: var(--np-sb-ink);
+  border-radius: 3px;
 }
 
+/* =============================================================
+ * 10. 动效偏好
+ * ============================================================= */
+@media (prefers-reduced-motion: reduce) {
+
+  #typora-sidebar *,
+  #typora-sidebar *::before,
+  #typora-sidebar *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* =============================================================
+ * 11. 标题单行截断：长标题一律一行 + 末尾 …，绝不换行
+ *
+ *    侧栏是导航不是正文。标题一旦换行，32px 的行高会被撑成两行，
+ *    阶梯缩进、hover 淡底、墨色指示条的高度都会跟着错位。
+ *    本节是「单行策略」的单一真相源，勿在别处另写 white-space / overflow。
+ *
+ *    触发 ellipsis 的三个必要条件：① 有确定宽度（flex 项要 min-width:0 + flex:1）
+ *    ② overflow:hidden ③ white-space:nowrap。缺一个就只会换行或撑破侧栏。
+ *
+ *    保留：
+ *      · 不给 .file-node-title 加 display / !important —— 重命名时 Typora 会隐藏原标题
+ *      · .file-list-item-file-name 用 :not(input) 排除重命名时被替换成的 <input>
+ *      · 大纲下拉面板 #outline-drop-panel 与侧栏 #outline-content 是两个容器，都要覆盖
+ *      · Typora 已给文件树 / 文件列表标题写了 title（完整路径），浏览器原生 tooltip
+ *        可看全名，不需要自定义浮层
+ * ============================================================= */
+#outline-content .outline-label,
+#outline-drop-panel .outline-label,
+#typora-sidebar .file-node-title,
+#typora-sidebar .file-list-item-file-name:not(input),
+#typora-sidebar .ty-search-item-summary .file-list-item-file-name:not(input) {
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* 下拉面板宽度由内容决定，不设上限就会把浮层撑宽而不是省略 */
+#outline-drop-panel .outline-label {
+  max-width: 280px;
+}
+
+/* 文件列表 / 搜索结果里标题是块级，需显式宽度约束（内置 base-control.css 用 width:100%） */
+#typora-sidebar .file-list-item-file-name:not(input),
+#typora-sidebar .ty-search-item-summary .file-list-item-file-name:not(input) {
+  display: block;
+  width: 100%;
+}
