@@ -1,10 +1,10 @@
-/* sujian/css/06-code.css �?代码�?One Light / 语言标签 / Mermaid */
+/* sujian/css/06-code.css �?代码�?One Light / 语言标签 / Mermaid */
 
 /* =============================================================
- * 6. 代码�?�?One Light 
+ * 6. 代码�?�?One Light 
  * ============================================================= */
 
-/* —�?容器（仅外层 fences；勿用泛匹配 pre，否则导出时行内 pre 也会吃到 margin�?—�?*/
+/* —�?容器（仅外层 fences；勿用泛匹配 pre，否则导出时行内 pre 也会吃到 margin�?—�?*/
 #write pre.md-fences,
 #write pre.md-fences.md-focus,
 #write .md-fences,
@@ -22,7 +22,7 @@
   box-shadow: none !important;
 }
 
-/* 导出：行�?pre / CodeMirror 行清零间距，避免行距被撑开 */
+/* 导出：行�?pre / CodeMirror 行清零间距，避免行距被撑开 */
 .typora-export #write pre.md-fences pre,
 .typora-export #write pre.md-fences .CodeMirror-line,
 .typora-export #write pre.md-fences .CodeMirror-line-like,
@@ -39,7 +39,7 @@
   height: auto !important;
 }
 
-/* Mac 窗口圆点（红 / �?/ 绿）�?�?.md-fences 外层，避免命中行�?pre 导致 PDF 逐行重复 */
+/* Mac 窗口圆点（红 / 黄 / 绿）— 仅 .md-fences 外层，避免命中行内 pre 导致 PDF 逐行重复 */
 #write pre.md-fences:not([lang="mermaid"]):not([lang="sequence"]):not([lang="flow"]):not([lang="graphviz"]):not([lang="plantuml"])::before,
 .typora-export #write pre.md-fences:not([class*="mermaid"])::before,
 .typora-export-content #write pre.md-fences:not([class*="mermaid"])::before,
@@ -58,7 +58,7 @@
   pointer-events: none !important;
 }
 
-/* 导出/PDF：清除代码行、嵌�?pre 上误加的圆点 */
+/* 导出/PDF：清除代码行、嵌套 pre 上误加的圆点 */
 #write pre.md-fences pre::before,
 #write pre.md-fences .CodeMirror-line::before,
 #write pre.md-fences .CodeMirror-line-like::before,
@@ -79,7 +79,7 @@
   box-shadow: none !important;
 }
 
-/* —�?内容区：对齐 guide `pre code` —�?*/
+/* —�?内容区：对齐 guide `pre code` —�?*/
 #write pre.md-fences .CodeMirror,
 #write pre.md-fences .CodeMirror-scroll,
 #write pre.md-fences .CodeMirror-sizer,
@@ -117,7 +117,7 @@
   color: #383a42;
 }
 
-/* �?CodeMirror 时（导出 HTML / 部分渲染�?*/
+/* 无 CodeMirror 时（导出 HTML / 部分渲染） */
 #write pre.md-fences>code,
 .typora-export #write>pre.md-fences>code,
 .typora-export #write>pre>code,
@@ -137,7 +137,7 @@ pre code.hljs {
   border-radius: 0 !important;
 }
 
-/* 行号：与代码同字�?行高，保证垂直对齐；无右侧竖�?*/
+/* 行号：与代码同字�?行高，保证垂直对齐；无右侧竖�?*/
 #write pre.md-fences .CodeMirror-gutters {
   background: var(--np-pre-bg) !important;
   border: none !important;
@@ -186,7 +186,7 @@ pre code.hljs {
   background: #ebebeb !important;
 }
 
-/* —�?One Light 语法色（CodeMirror / highlight.js）—�?   base #fafafa · fg #383a42 · comment #a0a1a7
+/* —�?One Light 语法色（CodeMirror / highlight.js）—�?   base #fafafa · fg #383a42 · comment #a0a1a7
    keyword #a626a4 · string #50a14f · fn #4078f2
    type #c18401 · var #e45649 · number #986801 · cyan #0184bc */
 .cm-s-inner.CodeMirror,
@@ -219,7 +219,7 @@ pre code.hljs {
   color: #e45649;
 }
 
-/* hljs-variable �?hue-5 */
+/* hljs-variable �?hue-5 */
 .cm-s-inner .cm-variable-2 {
   color: #e45649;
 }
@@ -381,8 +381,8 @@ pre code.hljs {
   text-decoration: underline;
 }
 
-/* —�?Mermaid / 图表：修复编辑时源码与预览重�?—�?*/
-/* 图表�?fence 外层不要统一 padding/border，否则会把源码区和预览区叠在一�?*/
+/* —�?Mermaid / 图表：修复编辑时源码与预览重�?—�?*/
+/* 图表�?fence 外层不要统一 padding/border，否则会把源码区和预览区叠在一�?*/
 #write pre.md-fences[lang="mermaid"],
 #write pre.md-fences[lang="sequence"],
 #write pre.md-fences[lang="flow"],
@@ -395,7 +395,7 @@ pre[mermaid-type] {
   overflow: visible !important;
 }
 
-/* 源码区单独成�?*/
+/* 源码区单独成�?*/
 #write pre.md-fences[lang="mermaid"] .CodeMirror,
 #write pre.md-fences[lang="sequence"] .CodeMirror,
 #write pre.md-fences[lang="flow"] .CodeMirror {
@@ -405,7 +405,7 @@ pre[mermaid-type] {
   margin-bottom: 0;
 }
 
-/* 预览面板：透明底，无白底卡�?*/
+/* 预览面板：透明底，无白底卡�?*/
 #write .md-diagram-panel,
 #write pre.md-fences .md-diagram-panel {
   position: relative !important;
@@ -433,7 +433,7 @@ pre[mermaid-type] {
   min-height: 0 !important;
 }
 
-/* 只约束最外层 SVG 宽度，勿改内部节点定位（否则 A/B/C 会叠在标签下�?*/
+/* 只约束最外层 SVG 宽度，勿改内部节点定位（否则 A/B/C 会叠在标签下�?*/
 #write .md-diagram-panel-preview>svg,
 #write .md-diagram-panel-preview svg:first-child,
 #write .md-diagram-panel svg {
@@ -442,7 +442,7 @@ pre[mermaid-type] {
   background: transparent !important;
 }
 
-/* —�?流程图节点：参考淡紫卡�?+ 直角 + 轻阴�?—�?*/
+/* —�?流程图节点：参考淡紫卡�?+ 直角 + 轻阴�?—�?*/
 #write .md-diagram-panel .node,
 #write .md-diagram-panel-preview .node {
   filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.1));
@@ -472,7 +472,7 @@ pre[mermaid-type] {
   font-weight: 500 !important;
 }
 
-/* 连线与箭�?*/
+/* 连线与箭�?*/
 #write .md-diagram-panel .edgePath .path,
 #write .md-diagram-panel .flowchart-link,
 #write .md-diagram-panel-preview .edgePath .path,
@@ -500,7 +500,7 @@ pre[mermaid-type] {
   stroke: #4a4a4a !important;
 }
 
-/* 集群 / 子图�?*/
+/* 集群 / 子图�?*/
 #write .md-diagram-panel .cluster rect,
 #write .md-diagram-panel-preview .cluster rect {
   fill: #f8f8ff !important;
@@ -517,7 +517,7 @@ pre[mermaid-type] {
   fill: #57606a !important;
 }
 
-/* 避免主题外链图标伪元素污�?Mermaid 内的 <a> */
+/* 避免主题外链图标伪元素污�?Mermaid 内的 <a> */
 #write .md-diagram-panel a::after,
 #write .md-diagram-panel-preview a::after {
   content: none !important;
@@ -528,7 +528,7 @@ pre[mermaid-type] {
   background: none !important;
 }
 
-/* 图表 fence 不要显示右上角语言伪标签（预览态会叠在图上�?*/
+/* 图表 fence 不要显示右上角语言伪标签（预览态会叠在图上�?*/
 #write pre.md-fences[lang="mermaid"]:not(.md-focus)::after,
 #write pre.md-fences[lang="sequence"]:not(.md-focus)::after,
 #write pre.md-fences[lang="flow"]:not(.md-focus)::after {
@@ -536,7 +536,7 @@ pre[mermaid-type] {
   content: none !important;
 }
 
-/* —�?代码语言标签（右上角）：加大字号、全程无白底 —�?*/
+/* —�?代码语言标签（右上角）：加大字号、全程无白底 —�?*/
 #write pre.md-fences[lang]:not([lang=""]):not([lang="text"]):not([lang="plain"]):not([lang="txt"]):not(.md-focus)::after,
 #write pre.md-fences:not([lang]):not(.md-focus) .CodeMirror[lang]:not([lang=""]):not([lang="text"])::before {
   content: attr(lang);
@@ -628,7 +628,7 @@ pre[mermaid-type] {
   box-shadow: none !important;
 }
 
-/* 聚焦/编辑：仍无白底，仅提亮文�?*/
+/* 聚焦/编辑：仍无白底，仅提亮文�?*/
 #write pre.md-fences .code-tooltip .ty-input:focus,
 #write pre.md-fences .code-tooltip input:focus,
 #write pre.md-fences .ty-input:focus,

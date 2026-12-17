@@ -249,10 +249,9 @@ table.md-grid-board td {
   color: var(--np-ink-soft) !important;
 }
 
-#write .task-list-item input[type="checkbox"] {
-  border-color: var(--np-border) !important;
-  background: var(--np-paper) !important;
-}
+/* 任务列表复选框已全量走 --np-* 语义变量（09-list.css §9.1），暗色由
+ * 01-tokens-dark.css 自动解析；原先这条带 !important 的镜像会盖掉
+ * :checked 的墨色实心态，已删除，勿再加回。 */
 
 /* —— 侧栏 ——
  * 12-sidebar.css 已全量走 --np-sb-* 语义变量，且多数从主题 --np-* 派生，

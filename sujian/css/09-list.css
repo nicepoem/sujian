@@ -12,52 +12,120 @@
   margin: 0.3em 0;
 }
 
-#write ul>li::marker,
-#write ol>li::marker {
-  color: #8c959f;
+#write ul>li::marker {
+  color: var(--np-u-line);
   font-weight: 500;
 }
 
-.md-task-list-item {
+#write ol>li::marker {
+  color: var(--np-u-line);
+  font-family: "Sujian OL", var(--np-sans);
+  font-weight: normal;
+  font-variant-numeric: normal;
+}
+
+/* =============================================================
+ * 9.1 任务列表复选框
+ *     Typora 真实 DOM（对照 D:/Typora/resources/appsrc/window/frame.js）：
+ *       li.md-list-item.task-list-item.md-task-list-item.task-list-done/not-done
+ *         > input[type="checkbox"][checked] + 内容（span / p / 裸文本）
+ *     内置 base.css 有 #write input[type="checkbox"]{width:inherit;height:inherit}，
+ *     带 id 权重会压过普通的 .md-task-list-item>input，旧版因此把复选框压成
+ *     2px 小点（几乎不可见、也点不中）。这里统一用 #write / .typora-export
+ *     双前缀提高特异性，不再依赖加载顺序；编辑态与导出态都生效。
+ *     颜色一律走 --np-* 语义变量，亮暗同源，17 暗色补丁无需再覆盖。
+ * ============================================================= */
+#write .md-task-list-item,
+.typora-export .md-task-list-item {
   position: relative;
   list-style-type: none;
 }
 
-.md-task-list-item>input {
+#write .md-task-list-item>input[type="checkbox"],
+.typora-export .md-task-list-item>input[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
+  box-sizing: border-box;
   position: absolute;
-  top: 0.35em;
+  /* 行高 1.85em，1em 方框居中对齐首行文字 */
+  top: 0.42em;
   left: -1.5em;
   width: 1em;
   height: 1em;
   margin: 0;
+  padding: 0;
   border: 1.5px solid var(--np-border);
   border-radius: 4px;
   background: var(--np-paper);
-  transition: all 0.15s ease;
+  cursor: pointer;
+  transition: border-color 0.15s ease-out, background-color 0.15s ease-out;
 }
 
-.md-task-list-item>input:checked {
+#write .md-task-list-item>input[type="checkbox"]:focus-visible,
+.typora-export .md-task-list-item>input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--np-u-line);
+  outline-offset: 2px;
+}
+
+/* 勾选态：纯墨实心（--np-accent 派生自 --np-ink，亮深墨 / 暗浅墨） */
+#write .md-task-list-item>input[type="checkbox"]:checked,
+#write .md-task-list-item>input[type="checkbox"][checked],
+.typora-export .md-task-list-item>input[type="checkbox"]:checked,
+.typora-export .md-task-list-item>input[type="checkbox"][checked] {
   border-color: var(--np-accent);
   background: var(--np-accent);
 }
 
-.md-task-list-item>input:checked::after {
+/* 对勾取纸色：亮色白勾落在深墨上，暗色深勾落在浅墨上，两端都有对比 */
+#write .md-task-list-item>input[type="checkbox"]:checked::after,
+#write .md-task-list-item>input[type="checkbox"][checked]::after,
+.typora-export .md-task-list-item>input[type="checkbox"]:checked::after,
+.typora-export .md-task-list-item>input[type="checkbox"][checked]::after {
   content: "";
   position: absolute;
   left: 0.28em;
-  top: 0.1em;
+  top: 0.08em;
   width: 0.28em;
   height: 0.55em;
-  border: solid #fff;
+  border: solid var(--np-paper);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
 
-.md-task-list-item>input:checked~* {
-  color: var(--np-ink-soft);
+/* 已完成文字：只作用于元素内容，排除嵌套子列表，避免整棵子树被划掉 */
+#write .md-task-list-item>input[type="checkbox"]:checked~*:not(ul):not(ol),
+#write .md-task-list-item>input[type="checkbox"][checked]~*:not(ul):not(ol),
+.typora-export .md-task-list-item>input[type="checkbox"]:checked~*:not(ul):not(ol),
+.typora-export .md-task-list-item>input[type="checkbox"][checked]~*:not(ul):not(ol) {
+  color: var(--np-ink-muted);
   text-decoration: line-through;
-  text-decoration-color: rgba(140, 149, 159, 0.6);
+  text-decoration-color: var(--np-u-line);
 }
 
+/* 裸文本节点不会被 ~* 选中，用 li 级 :has 兜底置灰；
+   不给 li 加 text-decoration，否则装饰线会传播到嵌套子列表无法撤销。
+   子列表继承 li 的弱墨，这里单独恢复正文墨色。 */
+#write .md-task-list-item:has(>input[type="checkbox"]:checked),
+#write .md-task-list-item:has(>input[type="checkbox"][checked]),
+.typora-export .md-task-list-item:has(>input[type="checkbox"]:checked),
+.typora-export .md-task-list-item:has(>input[type="checkbox"][checked]) {
+  color: var(--np-ink-muted);
+}
+
+#write .md-task-list-item:has(>input[type="checkbox"]:checked)>ul,
+#write .md-task-list-item:has(>input[type="checkbox"]:checked)>ol,
+#write .md-task-list-item:has(>input[type="checkbox"][checked])>ul,
+#write .md-task-list-item:has(>input[type="checkbox"][checked])>ol,
+.typora-export .md-task-list-item:has(>input[type="checkbox"]:checked)>ul,
+.typora-export .md-task-list-item:has(>input[type="checkbox"]:checked)>ol,
+.typora-export .md-task-list-item:has(>input[type="checkbox"][checked])>ul,
+.typora-export .md-task-list-item:has(>input[type="checkbox"][checked])>ol {
+  color: var(--np-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #write .md-task-list-item>input[type="checkbox"],
+  .typora-export .md-task-list-item>input[type="checkbox"] {
+    transition: none;
+  }
+}

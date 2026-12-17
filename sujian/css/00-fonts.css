@@ -17,8 +17,8 @@
 }
 
 @font-face {
-  font-family: "Sujian Number";
-  src: url("../fonts/number.ttf") format("truetype");
+  font-family: "Sujian OL";
+  src: url("../fonts/ul.woff") format("woff");
   font-weight: normal;
   font-style: normal;
   font-display: swap;

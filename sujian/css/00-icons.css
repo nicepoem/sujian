@@ -1,0 +1,60 @@
+/* sujian/css/00-icons.css — YesIcon / Iconify 图标（https://yesicon.app/）
+ *
+ * Typora 主题仅 CSS：经 Iconify API 按需生成 mask 图标。
+ * 在 https://yesicon.app/ 搜图标 → 记下「集合/名称」→ 用下方类名或 --yi 变量。
+ *
+ * 预置类：
+ *   <i class="yi yi--mdi--file-document-outline"></i>
+ *   <i class="yi yi--lucide--link"></i>
+ *
+ * 任意图标（YesIcon 复制 Iconify 地址）：
+ *   <i class="yi" style="--yi: url('https://api.iconify.design/mdi/home.svg')"></i>
+ */
+
+/* —— 预置：Material Design Icons —— */
+@import url("https://api.iconify.design/mdi.css?icons=file-document-outline,file-outline,folder-outline,folder-open-outline,chevron-right,chevron-down,link-variant,checkbox-marked-outline,checkbox-blank-outline,code-tags,format-quote-close,image-outline,table,bookmark-outline,tag-outline,alert-circle-outline,information-outline,check-circle-outline,close-circle-outline,magnify,pencil-outline,trash-can-outline,content-copy,open-in-new&common=.yi&selector=.yi--mdi--{name}&square=1");
+
+/* —— 预置：Lucide —— */
+@import url("https://api.iconify.design/lucide.css?icons=file-text,folder,folder-open,chevron-right,chevron-down,link,check-square,square,code,quote,image,table-2,bookmark,tag,circle-alert,info,circle-check,circle-x,search,pencil,trash-2,copy,external-link,hash,list,list-ordered,minus,plus,ellipsis&common=.yi&selector=.yi--lucide--{name}&square=1");
+
+/* —— 尺寸 / 对齐（覆盖 API 默认 1em，便于正文混排） —— */
+#write .yi,
+.yi {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+  color: inherit;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+/* YesIcon 按需：把 SVG/API 地址赋给 --yi */
+#write .yi[style*="--yi"],
+.yi[style*="--yi"] {
+  -webkit-mask-image: var(--yi);
+  mask-image: var(--yi);
+}
+
+/* 尺寸修饰 */
+.yi-xs { width: 0.85em; height: 0.85em; }
+.yi-sm { width: 1em; height: 1em; }
+.yi-lg { width: 1.35em; height: 1.35em; }
+.yi-xl { width: 1.6em; height: 1.6em; }
+
+/* 主题色 */
+.yi-accent { color: var(--np-heading-accent); }
+.yi-muted { color: var(--np-ink-soft); }
+
+/* 导出 HTML 保持可见 */
+.typora-export .yi,
+.typora-export-content .yi {
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}

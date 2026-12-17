@@ -25,7 +25,7 @@
   --np-ink: #e6edf3;
   --np-ink-soft: #9aa4b2;
   --np-ink-muted: #939ca6;
-  --np-heading-rule: var(--np-ink);           /* h2 竖条：暗底上的浅墨 #e6edf3，与亮色同源 */
+  --np-heading-rule: var(--np-ink);           /* h2 书签图标：暗底浅墨，与亮色同源 */
   --np-code-fg: #ff7b72;
   --np-accent: var(--np-ink);
   --np-accent-soft: #21262d;

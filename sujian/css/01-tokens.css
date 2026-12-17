@@ -2,7 +2,7 @@
 
 /* =============================================================
  * 1. 主题变量
- *    正文墨色中性；h2 竖条用 --np-heading-rule 墨色细线
+ *    正文墨色中性；h2 书签图标用 --np-heading-rule 墨色
  *    行内 code 单独用 --np-code-fg，不跟高亮色
  *    代码块背景 --np-pre-bg = One Light
  * ============================================================= */
@@ -31,7 +31,7 @@
   --np-ink: #29323c;
   --np-ink-soft: #57606a;
   --np-ink-muted: #626a73;                /* 冷灰，AA 达标的最浅一档 */
-  --np-heading-rule: var(--np-ink);           /* h2 竖条：主墨色 #29323c，与标题文字同源 */
+  --np-heading-rule: var(--np-ink);           /* h2 书签图标：主墨色，与标题文字同源 */
   --np-code-fg: #cf222e;
   --np-accent: var(--np-ink);
   --np-accent-soft: #eaeef2;
@@ -86,4 +86,3 @@
   --mermaid-font-family: "MiSans", "Segoe UI", "PingFang SC", sans-serif;
   --mermaid-flowchart-curve: linear;
 }
-
